@@ -1,5 +1,3 @@
-import projectsData from "./projects.json";
-
 export interface Project {
   id: string;
   title: string;
@@ -7,10 +5,6 @@ export interface Project {
   oneLiner: string;
   role: string;
   type: "Contract" | "Internal" | "Freelance";
-  accent: string;
-  gradientFrom: string;
-  gradientTo: string;
-  glowColor: string;
   tech: string[];
   featured: boolean;
   problem: string;
@@ -22,5 +16,3 @@ export interface Project {
     alt: string;
   }[];
 }
-
-export const projects: Project[] = projectsData as Project[];
