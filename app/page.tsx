@@ -6,8 +6,6 @@ import { TechStack } from "@/components/sections/TechStack";
 import { Projects } from "@/components/sections/Projects";
 import { Experience } from "@/components/sections/Experience";
 import { Contact } from "@/components/sections/Contact";
-import { DotGrid } from "@/components/animated/DotGrid";
-import { FloatingCode } from "@/components/animated/FloatingCode";
 
 export default function Home() {
   return (
@@ -16,17 +14,14 @@ export default function Home() {
         Skip to main content
       </a>
 
-      <DotGrid />
-      <FloatingCode />
-
       <Navbar />
 
-      <main id="main" style={{ position: "relative", zIndex: 1 }}>
+      <main id="main" className="site-shell">
         <Hero />
-        <About />
-        <TechStack />
         <Projects />
+        <About />
         <Experience />
+        <TechStack />
         <Contact />
       </main>
 

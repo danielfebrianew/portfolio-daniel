@@ -26,6 +26,14 @@ bun run dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+### Component library
+
+Open [/components](http://localhost:3000/components), or use **Components** in the portfolio navigation. Each example has a shareable page at `/components/<slug>` with interactive preview controls and copyable React/Tailwind source. To add an example, add its `.tsx` file under `components/component-library/examples/`, register its metadata in `catalog.ts`, and add its preview in `Playground.tsx`. The code viewer and copy button read the same file used by the preview.
+
+Connect `component.danielfebrian.dev` to the same deployment as `danielfebrian.dev` and configure the DNS record and HTTPS through the hosting provider. The host-based rewrite in `next.config.ts` serves the library at the component subdomain root. Component detail links use `/components/<slug>` on either host.
+
+For a future CMS integration, keep `/components/<slug>` stable and replace the local catalog with published records. Records can hold metadata, source files and dependency information. Use reviewed preview components mapped by ID, or a separate sandbox for executing uploaded code. For the portfolio, keep the resume URL stable and have it resolve to the currently published PDF. Project and resume publishes can refresh cached content through revalidation without a redeploy.
+
 ### Scripts
 
 | Script         | What it does                       |

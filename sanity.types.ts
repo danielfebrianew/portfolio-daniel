@@ -15,20 +15,54 @@
 export declare const internalGroqTypeReferenceTo: unique symbol;
 
 // Source: schema.json
-export type SanityImageAssetReference = {
+export type Experience = {
+  _id: string;
+  _type: "experience";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  jobs: Array<{
+    company: string;
+    role: string;
+    location: string;
+    type: string;
+    startDate: string;
+    endDate: string;
+    current?: boolean;
+    summary: string;
+    highlights?: Array<string>;
+    built?: Array<string>;
+    stack: Array<string>;
+    _type: "job";
+    _key: string;
+  }>;
+  education?: {
+    school: string;
+    degree: string;
+    startYear: string;
+    year: string;
+    gpa?: string;
+  };
+};
+
+export type SanityFileAssetReference = {
   _ref: string;
   _type: "reference";
   _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+  [internalGroqTypeReferenceTo]?: "sanity.fileAsset";
 };
 
-export type ProjectImage = {
-  _type: "projectImage";
-  asset?: SanityImageAssetReference;
-  media?: unknown;
-  hotspot?: SanityImageHotspot;
-  crop?: SanityImageCrop;
-  alt: string;
+export type Resume = {
+  _id: string;
+  _type: "resume";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  pdf: {
+    asset: SanityFileAssetReference;
+    media?: unknown;
+    _type: "file";
+  };
 };
 
 export type Project = {
@@ -43,7 +77,6 @@ export type Project = {
   oneLiner: string;
   role: string;
   type: "Contract" | "Internal" | "Freelance";
-  tech: Array<string>;
   problem: string;
   solution: string;
   impact: string;
@@ -53,16 +86,39 @@ export type Project = {
       _key: string;
     } & ProjectImage
   >;
+  tech: Array<string>;
   featured?: boolean;
   sortOrder: number;
   archived?: boolean;
+  sourceKey?: string;
   legacyStyle?: {
     accent?: string;
     gradientFrom?: string;
     gradientTo?: string;
     glowColor?: string;
   };
-  sourceKey: string;
+};
+
+export type Slug = {
+  _type: "slug";
+  current: string;
+  source?: string;
+};
+
+export type SanityImageAssetReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+};
+
+export type ProjectImage = {
+  _type: "projectImage";
+  asset: SanityImageAssetReference;
+  media?: unknown;
+  hotspot?: SanityImageHotspot;
+  crop?: SanityImageCrop;
+  alt: string;
 };
 
 export type SanityImageCrop = {
@@ -79,12 +135,6 @@ export type SanityImageHotspot = {
   y: number;
   height: number;
   width: number;
-};
-
-export type Slug = {
-  _type: "slug";
-  current: string;
-  source?: string;
 };
 
 export type SanityImagePaletteSwatch = {
@@ -185,12 +235,15 @@ export type Geopoint = {
 };
 
 export type AllSanitySchemaTypes =
+  | Experience
+  | SanityFileAssetReference
+  | Resume
+  | Project
+  | Slug
   | SanityImageAssetReference
   | ProjectImage
-  | Project
   | SanityImageCrop
   | SanityImageHotspot
-  | Slug
   | SanityImagePaletteSwatch
   | SanityImagePalette
   | SanityImageDimensions
@@ -199,6 +252,39 @@ export type AllSanitySchemaTypes =
   | SanityAssetSourceData
   | SanityImageAsset
   | Geopoint;
+
+// Source: ../portfolio-daniel/sanity/queries.ts
+// Variable: resumeQuery
+// Query: *[_id == "resume" && _type == "resume"][0].pdf.asset->{    url, mimeType  }
+export type ResumeQueryResult = {
+  url: string;
+  mimeType: string;
+} | null;
+
+// Source: ../portfolio-daniel/sanity/queries.ts
+// Variable: experienceQuery
+// Query: *[_id == "experience" && _type == "experience"][0]{    jobs[]{      "id": _key, company, location, role, type, startDate, endDate, current, summary, stack    },    education{school, degree, startYear, year, gpa}  }
+export type ExperienceQueryResult = {
+  jobs: Array<{
+    id: string;
+    company: string;
+    location: string;
+    role: string;
+    type: string;
+    startDate: string;
+    endDate: string;
+    current: boolean | null;
+    summary: string;
+    stack: Array<string>;
+  }>;
+  education: {
+    school: string;
+    degree: string;
+    startYear: string;
+    year: string;
+    gpa: string | null;
+  } | null;
+} | null;
 
 // Source: ../portfolio-daniel/sanity/queries.ts
 // Variable: featuredProjectsQuery
@@ -211,7 +297,7 @@ export type FeaturedProjectsQueryResult = Array<{
   role: string;
   type: "Contract" | "Freelance" | "Internal";
   tech: Array<string>;
-  featured: boolean | null;
+  featured: true;
   problem: string;
   solution: string;
   impact: string;
@@ -219,7 +305,7 @@ export type FeaturedProjectsQueryResult = Array<{
   images: Array<{
     _key: string;
     alt: string;
-    asset: SanityImageAssetReference | null;
+    asset: SanityImageAssetReference;
     crop: SanityImageCrop | null;
     hotspot: SanityImageHotspot | null;
   }>;
@@ -228,6 +314,8 @@ export type FeaturedProjectsQueryResult = Array<{
 // Query TypeMap
 declare global {
   interface SanityQueries {
+    '\n  *[_id == "resume" && _type == "resume"][0].pdf.asset->{\n    url, mimeType\n  }\n': ResumeQueryResult;
+    '\n  *[_id == "experience" && _type == "experience"][0]{\n    jobs[]{\n      "id": _key, company, location, role, type, startDate, endDate, current, summary, stack\n    },\n    education{school, degree, startYear, year, gpa}\n  }\n': ExperienceQueryResult;
     '\n  *[_type == "project" && featured == true && archived != true]\n  | order(sortOrder asc, title asc) {\n    _id,\n    title,\n    subtitle,\n    oneLiner,\n    role,\n    type,\n    tech,\n    featured,\n    problem,\n    solution,\n    impact,\n    highlights,\n    images[]{\n      _key,\n      alt,\n      asset,\n      crop,\n      hotspot\n    }\n  }\n': FeaturedProjectsQueryResult;
   }
 }

@@ -1,28 +1,5 @@
 import type { Metadata } from "next";
-import { Amiko, EB_Garamond, Space_Mono } from "next/font/google";
 import "./globals.css";
-import { ThemeProvider } from "@/components/ThemeProvider";
-
-const amiko = Amiko({
-  weight: ["400", "600", "700"],
-  variable: "--font-amiko",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const ebGaramond = EB_Garamond({
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-eb-garamond",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const spaceMono = Space_Mono({
-  weight: ["400", "700"],
-  variable: "--font-space-mono",
-  subsets: ["latin"],
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://danielfebrian.dev"),
@@ -60,17 +37,9 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${amiko.variable} ${ebGaramond.variable} ${spaceMono.variable} h-full antialiased`}
+      className="h-full antialiased"
     >
-      <head>
-        <link
-          rel="stylesheet"
-          href="https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/devicon.min.css"
-        />
-      </head>
-      <body className="min-h-full flex flex-col">
-        <ThemeProvider>{children}</ThemeProvider>
-      </body>
+      <body className="min-h-full">{children}</body>
     </html>
   );
 }
