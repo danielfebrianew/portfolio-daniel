@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  outputFileTracingIncludes: {
+    "/components": ["./components/component-library/examples/*.tsx"],
+    "/components/*": ["./components/component-library/examples/*.tsx"],
+  },
   async rewrites() {
     return {
       beforeFiles: [

@@ -2,7 +2,7 @@
 
 Personal portfolio site for **Daniel Febrian Eka Wijaya** — a fullstack engineer who ships end-to-end web apps. Built as a VSCode-inspired, terminal-themed single page with light/dark switching.
 
-Live: [danielfebrian.dev](https://danielfebrian.dev)
+Live: [danielfebrian.online](https://danielfebrian.online)
 
 ---
 
@@ -28,11 +28,9 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ### Component library
 
-Open [/components](http://localhost:3000/components), or use **Components** in the portfolio navigation. Each example has a shareable page at `/components/<slug>` with interactive preview controls and copyable React/Tailwind source. To add an example, add its `.tsx` file under `components/component-library/examples/`, register its metadata in `catalog.ts`, and add its preview in `Playground.tsx`. The code viewer and copy button read the same file used by the preview.
+Manage [Components](https://danielfebrian.online/components) in [Sanity Studio](https://portfolio-daniel.sanity.studio/). Create a Component, enter a title, generate a slug, and fill in the category, description and React source (TSX). Add an optional screenshot with alt text, dependencies and a sort order. Publish to make the entry available at `/components/<slug>`. Lower sort orders appear first. Keep the slug stable when editing a shared example.
 
-Connect `component.danielfebrian.dev` to the same deployment as `danielfebrian.dev` and configure the DNS record and HTTPS through the hosting provider. The host-based rewrite in `next.config.ts` serves the library at the component subdomain root. Component detail links use `/components/<slug>` on either host.
-
-For a future CMS integration, keep `/components/<slug>` stable and replace the local catalog with published records. Records can hold metadata, source files and dependency information. Use reviewed preview components mapped by ID, or a separate sandbox for executing uploaded code. For the portfolio, keep the resume URL stable and have it resolve to the currently published PDF. Project and resume publishes can refresh cached content through revalidation without a redeploy.
+The public catalog and detail pages read published records from Sanity. The copy button uses the published source. The browser only runs locally reviewed examples when their slug and source match the published entry. Other entries use an uploaded screenshot or open in Code view. To add a new interactive preview, review the TSX and register the local example in `catalog.ts` and `Playground.tsx`, then deploy the website.
 
 ### Scripts
 

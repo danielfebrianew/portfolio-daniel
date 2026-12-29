@@ -1,3 +1,4 @@
+import { getCatalog } from "@/sanity/components";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { LibraryHeader, LibraryNavigation } from "@/components/component-library/LibraryNavigation";
@@ -13,7 +14,8 @@ export const metadata: Metadata = {
   },
 };
 
-export default function ComponentLibraryLayout({ children }: { children: ReactNode }) {
+export default async function ComponentLibraryLayout({ children }: { children: ReactNode }) {
+  const catalog = await getCatalog();
   return (
     <div className={styles.library}>
       <a href="#library-main" className="skip-nav">Skip to main content</a>
@@ -24,7 +26,7 @@ export default function ComponentLibraryLayout({ children }: { children: ReactNo
           <p>Try reusable UI components in the browser, then copy the source into your next project.</p>
         </div>
         <div className={styles.libraryGrid}>
-          <LibraryNavigation />
+          <LibraryNavigation catalog={catalog} />
           {children}
         </div>
       </main>

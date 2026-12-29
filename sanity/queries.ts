@@ -40,3 +40,20 @@ export const featuredProjectsQuery = defineQuery(`
     }
   }
 `)
+
+export const componentCatalogQuery = defineQuery(`
+  *[_type == "uiComponent" && defined(slug.current) && defined(source)]
+    | order(sortOrder asc, title asc) {
+      "slug": slug.current, title, category, description
+    }
+`)
+
+export const componentQuery = defineQuery(`
+  *[_type == "uiComponent" && slug.current == $slug && defined(source)][0] {
+    "slug": slug.current, title, category, description, source, requirements,
+    "screenshot": previewImage.asset->{
+      url, "width": metadata.dimensions.width, "height": metadata.dimensions.height
+    },
+    "alt": previewImage.alt
+  }
+`)

@@ -4,19 +4,19 @@ import { ArrowUpRight, Box, ChevronRight, Filter, ListCollapse, PanelsTopLeft, S
 import Link from "next/link";
 import { useSelectedLayoutSegment } from "next/navigation";
 import { useState } from "react";
-import { catalog } from "./catalog";
+import type { ComponentCatalogQueryResult } from "@/sanity.types";
 import styles from "./library.module.css";
 
-const icons = {
-  accordion: ListCollapse,
-  tabs: PanelsTopLeft,
-  "filter-chips": Filter,
-  "toggle-switch": ToggleRight,
-};
+const icons = new Map([
+  ["accordion", ListCollapse],
+  ["tabs", PanelsTopLeft],
+  ["filter-chips", Filter],
+  ["toggle-switch", ToggleRight],
+]);
 
-export function LibraryNavigation() {
+export function LibraryNavigation({ catalog }: { catalog: ComponentCatalogQueryResult }) {
   const segment = useSelectedLayoutSegment();
-  const active = segment ?? catalog[0].slug;
+  const active = segment ?? catalog[0]?.slug;
   const [search, setSearch] = useState("");
   const query = search.trim().toLowerCase();
   const entries = catalog.filter(({ title, category, description }) =>
@@ -47,7 +47,7 @@ export function LibraryNavigation() {
         </div>
         <ul>
           {entries.map(({ slug, title }) => {
-            const Icon = icons[slug];
+            const Icon = icons.get(slug) ?? Box;
             return (
               <li key={slug}>
                 <Link href={`/components/${slug}`} scroll={false} aria-current={active === slug ? "page" : undefined}>
@@ -64,8 +64,8 @@ export function LibraryNavigation() {
       <div className={styles.collectionNote}>
         <Box size={17} strokeWidth={1.7} aria-hidden="true" />
         <div>
-          <p>Starter collection</p>
-          <span>Original mock components for this playground.</span>
+          <p>Component library</p>
+          <span>Select a component to view and copy its source.</span>
         </div>
       </div>
     </aside>
@@ -80,9 +80,9 @@ export function LibraryHeader() {
           <span className={styles.brandIcon}><Box size={19} strokeWidth={1.8} aria-hidden="true" /></span>
           <span>daniel<span className={styles.brandDot}>.</span>ui</span>
         </Link>
-        <a className={styles.portfolioLink} href="https://danielfebrian.dev">
+        <Link className={styles.portfolioLink} href="/">
           Portfolio <ArrowUpRight size={16} aria-hidden="true" />
-        </a>
+        </Link>
       </nav>
     </header>
   );

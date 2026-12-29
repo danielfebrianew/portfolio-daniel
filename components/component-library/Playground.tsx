@@ -2,6 +2,8 @@
 
 import { Check, Code2, Copy, Eye, FileCode2, Monitor, RotateCcw, Smartphone } from "lucide-react";
 import { useEffect, useState } from "react";
+import Image from "next/image";
+import type { ComponentQueryResult } from "@/sanity.types";
 import type { CatalogEntry } from "./catalog";
 import Accordion from "./examples/accordion";
 import FilterChips from "./examples/filter-chips";
@@ -46,8 +48,14 @@ function SourceCode({ filename, source }: { filename: string; source: string }) 
   );
 }
 
-export function Playground({ entry, source }: { entry: CatalogEntry; source: string }) {
-  const [view, setView] = useState<"preview" | "code">("preview");
+export function Playground({ entry, preview }: {
+  entry: NonNullable<ComponentQueryResult>;
+  preview: CatalogEntry | null;
+}) {
+  const { source, screenshot, requirements } = entry;
+  const filename = entry.slug + ".tsx";
+  const hasPreview = Boolean(preview || screenshot);
+  const [view, setView] = useState<"preview" | "code">(hasPreview ? "preview" : "code");
   const [viewport, setViewport] = useState<"wide" | "narrow">("wide");
   const [alternate, setAlternate] = useState(false);
   const [dotted, setDotted] = useState(true);
@@ -95,23 +103,32 @@ export function Playground({ entry, source }: { entry: CatalogEntry; source: str
       <div className={styles.panel}>
         <div className={styles.toolbar}>
           <div className={styles.viewOptions} role="group" aria-label="Component view">
-            <button type="button" aria-pressed={view === "preview"} onClick={() => setView("preview")}>
+            {hasPreview && <button type="button" aria-pressed={view === "preview"} onClick={() => setView("preview")}>
               <Eye size={16} aria-hidden="true" /> Preview
-            </button>
+            </button>}
             <button type="button" aria-pressed={view === "code"} onClick={() => setView("code")}>
               <Code2 size={16} aria-hidden="true" /> Code
             </button>
           </div>
           {view === "preview" && (
-            <span className={styles.fileLabel}><FileCode2 size={15} aria-hidden="true" /> {entry.filename}</span>
+            <span className={styles.fileLabel}><FileCode2 size={15} aria-hidden="true" /> {filename}</span>
           )}
         </div>
 
         <div className={styles.previewLayout} hidden={view !== "preview"}>
           <div className={styles.canvas} data-dotted={dotted}>
-            <div className={styles.canvasTitle}><span aria-hidden="true" /> Live preview</div>
+            <div className={styles.canvasTitle}><span aria-hidden="true" /> {preview ? "Live preview" : "Screenshot"}</div>
             <div className={styles.demo} data-viewport={viewport} key={resetKey}>
-              {previews[entry.slug](alternate)}
+              {preview ? previews[preview.slug](alternate) : screenshot && (
+                <Image
+                  src={screenshot.url}
+                  alt={entry.alt || entry.title}
+                  width={screenshot.width ?? 832}
+                  height={screenshot.height ?? 468}
+                  sizes="(max-width: 480px) 90vw, 416px"
+                  style={{ width: "100%", height: "auto" }}
+                />
+              )}
             </div>
           </div>
           <div className={styles.settings}>
@@ -127,10 +144,10 @@ export function Playground({ entry, source }: { entry: CatalogEntry; source: str
                 </button>
               </div>
             </fieldset>
-            <fieldset className={styles.setting}>
-              <legend>{entry.prop.name}</legend>
+            {preview && <fieldset className={styles.setting}>
+              <legend>{preview.prop.name}</legend>
               <div className={styles.options}>
-                {entry.prop.values.map((value, index) => (
+                {preview.prop.values.map((value, index) => (
                   <button
                     type="button"
                     aria-pressed={alternate === Boolean(index)}
@@ -143,8 +160,8 @@ export function Playground({ entry, source }: { entry: CatalogEntry; source: str
                   >{value}</button>
                 ))}
               </div>
-              <code>{entry.prop.code}={String(alternate)}</code>
-            </fieldset>
+              <code>{preview.prop.code}={String(alternate)}</code>
+            </fieldset>}
             <fieldset className={styles.setting}>
               <legend>Canvas</legend>
               <div className={styles.options}>
@@ -161,16 +178,17 @@ export function Playground({ entry, source }: { entry: CatalogEntry; source: str
         {view === "code" && (
           <>
             {copyStatus === "error" && <p className={styles.copyError} role="status">Clipboard unavailable. Select the source below to copy it manually.</p>}
-            <SourceCode filename={entry.filename} source={source} />
+            <SourceCode filename={filename} source={source} />
           </>
         )}
       </div>
 
-      <div className={styles.requirements}>
-        <span>Requirements</span>
-        <span>React</span>
-        <span>Tailwind CSS</span>
-      </div>
+      {requirements && requirements.length > 0 && (
+        <div className={styles.requirements}>
+          <span>Requirements</span>
+          {requirements.map(name => <span key={name}>{name}</span>)}
+        </div>
+      )}
     </section>
   );
 }
