@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, Box, ChevronRight, Filter, ListCollapse, PanelsTopLeft, Search, ToggleRight, X } from "lucide-react";
+import { Box, ChevronRight, Filter, ListCollapse, PanelsTopLeft, Search, ToggleRight, X } from "lucide-react";
 import Link from "next/link";
 import { useSelectedLayoutSegment } from "next/navigation";
 import { useState } from "react";
@@ -30,7 +30,7 @@ export function LibraryNavigation({ catalog }: { catalog: ComponentCatalogQueryR
         <input
           type="search"
           aria-label="Find a component"
-          placeholder="Find a component…"
+          placeholder="Search components"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
         />
@@ -42,7 +42,7 @@ export function LibraryNavigation({ catalog }: { catalog: ComponentCatalogQueryR
       </div>
       <nav aria-label="Component catalog" className={styles.catalog}>
         <div className={styles.catalogHeading}>
-          <h2>Components</h2>
+          <h2>Explorer</h2>
           <span aria-label={`${entries.length} results`}>{String(entries.length).padStart(2, "0")}</span>
         </div>
         <ul>
@@ -59,31 +59,8 @@ export function LibraryNavigation({ catalog }: { catalog: ComponentCatalogQueryR
             );
           })}
         </ul>
-        {!entries.length && <p className={styles.noResults} role="status">No matching components.</p>}
+        {catalog.length > 0 && !entries.length && <p className={styles.noResults} role="status">No matching components.</p>}
       </nav>
-      <div className={styles.collectionNote}>
-        <Box size={17} strokeWidth={1.7} aria-hidden="true" />
-        <div>
-          <p>Component library</p>
-          <span>Select a component to view and copy its source.</span>
-        </div>
-      </div>
     </aside>
-  );
-}
-
-export function LibraryHeader() {
-  return (
-    <header className={styles.siteHeader}>
-      <nav className={styles.headerInner} aria-label="Library navigation">
-        <Link href="/components" className={styles.wordmark} aria-label="Daniel UI home">
-          <span className={styles.brandIcon}><Box size={19} strokeWidth={1.8} aria-hidden="true" /></span>
-          <span>daniel<span className={styles.brandDot}>.</span>ui</span>
-        </Link>
-        <Link className={styles.portfolioLink} href="/">
-          Portfolio <ArrowUpRight size={16} aria-hidden="true" />
-        </Link>
-      </nav>
-    </header>
   );
 }

@@ -17,11 +17,17 @@ const navLinks = [
   { label: "contact", href: "#contact" },
 ];
 
-export function Navbar() {
+const libraryLinks = navLinks.map(link => link.href.startsWith("#")
+  ? { ...link, href: "/" + link.href }
+  : link,
+);
+
+export function Navbar({ library = false }: { library?: boolean }) {
+  const links = library ? libraryLinks : navLinks;
   const { scrollY } = useScrollProgress();
   const scrolled = scrollY > 50;
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState("");
+  const [activeSection, setActiveSection] = useState(library ? "components" : "");
   const [modalOpen, setModalOpen] = useState(false);
   const { resolved: theme, setTheme } = useTheme();
 
@@ -34,6 +40,7 @@ export function Navbar() {
   }, []);
 
   useEffect(() => {
+    if (library) return;
     const sections = navLinks.filter(l => l.href.startsWith("#")).map(l => l.href.slice(1));
     const observer = new IntersectionObserver(
       (entries) => {
@@ -48,7 +55,7 @@ export function Navbar() {
       if (el) observer.observe(el);
     });
     return () => observer.disconnect();
-  }, []);
+  }, [library]);
 
   const cycleTheme = () => {
     setTheme(theme === "dark" ? "light" : "dark");
@@ -85,8 +92,8 @@ export function Navbar() {
 
           {/* Logo */}
           <a
-            href="#"
-            onClick={(e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+            href={library ? "/" : "#"}
+            onClick={library ? undefined : (e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }}
             style={{ fontFamily: "var(--font-space-mono), monospace", fontSize: "1rem", fontWeight: 700, color: "var(--term-type)", textDecoration: "none" }}
           >
             daniel
@@ -96,7 +103,7 @@ export function Navbar() {
 
           {/* Desktop links */}
           <div className="hidden lg:flex" style={{ alignItems: "center", gap: "1.75rem" }}>
-            {navLinks.map((link) => {
+            {links.map((link) => {
               const isActive = activeSection === link.href.slice(1);
               return (
                 <a
@@ -104,6 +111,7 @@ export function Navbar() {
                   href={link.href}
                   onClick={(e) => { if (!link.href.startsWith("#")) return; e.preventDefault(); document.querySelector(link.href)?.scrollIntoView({ behavior: "smooth" }); }}
                   data-active={isActive}
+                  aria-current={isActive ? (library ? "page" : "location") : undefined}
                   className="nav-link"
                 >
                   {link.label}
@@ -159,7 +167,7 @@ export function Navbar() {
       <MobileMenu
         open={mobileOpen}
         onClose={() => setMobileOpen(false)}
-        links={navLinks}
+        links={links}
         activeSection={activeSection}
         cvHref={personal.cv}
       />

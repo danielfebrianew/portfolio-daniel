@@ -1,7 +1,10 @@
 import { getCatalog } from "@/sanity/components";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { LibraryHeader, LibraryNavigation } from "@/components/component-library/LibraryNavigation";
+import { DotGrid } from "@/components/animated/DotGrid";
+import { Navbar } from "@/components/layout/Navbar";
+import { Footer } from "@/components/layout/Footer";
+import { LibraryNavigation } from "@/components/component-library/LibraryNavigation";
 import styles from "@/components/component-library/library.module.css";
 
 export const metadata: Metadata = {
@@ -17,19 +20,31 @@ export const metadata: Metadata = {
 export default async function ComponentLibraryLayout({ children }: { children: ReactNode }) {
   const catalog = await getCatalog();
   return (
-    <div className={styles.library}>
+    <>
       <a href="#library-main" className="skip-nav">Skip to main content</a>
-      <LibraryHeader />
+      <DotGrid />
+      <Navbar library />
       <main id="library-main" className={styles.shell}>
-        <div className={styles.intro}>
-          <h1>Component library<span>.</span></h1>
-          <p>Try reusable UI components in the browser, then copy the source into your next project.</p>
-        </div>
-        <div className={styles.libraryGrid}>
-          <LibraryNavigation catalog={catalog} />
-          {children}
+        <header className={styles.intro}>
+          <p>{"// components"}</p>
+          <h1>Component library.</h1>
+        </header>
+        <div className={styles.window}>
+          <div className={styles.titleBar} aria-hidden="true">
+            <div className={styles.dots}>
+              <span className="mac-dot-red" />
+              <span className="mac-dot-yellow" />
+              <span className="mac-dot-green" />
+            </div>
+            <span>daniel@dev: ~/components</span>
+          </div>
+          <div className={styles.libraryGrid}>
+            <LibraryNavigation catalog={catalog} />
+            {children}
+          </div>
         </div>
       </main>
-    </div>
+      <Footer />
+    </>
   );
 }

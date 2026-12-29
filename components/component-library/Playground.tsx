@@ -3,6 +3,7 @@
 import { Check, Code2, Copy, Eye, FileCode2, Monitor, RotateCcw, Smartphone } from "lucide-react";
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import { TechPill } from "@/components/shared/TechPill";
 import type { ComponentQueryResult } from "@/sanity.types";
 import type { CatalogEntry } from "./catalog";
 import Accordion from "./examples/accordion";
@@ -22,11 +23,7 @@ function SourceCode({ filename, source }: { filename: string; source: string }) 
   const tokens = /("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b(?:import|from|export|default|function|const|return|type|extends|if|true|false|undefined)\b|<\/?[A-Za-z][\w-]*)/g;
 
   return (
-    <div className={styles.source}>
-      <div className={styles.sourceHeader}>
-        <span><FileCode2 size={16} aria-hidden="true" /> {filename}</span>
-        <span>TSX</span>
-      </div>
+    <div>
       <pre className={styles.sourceScroll} tabIndex={0} aria-label={`Source code for ${filename}`}>
         <code>
           {source.trimEnd().split("\n").map((line, index) => (
@@ -89,8 +86,9 @@ export function Playground({ entry, preview }: {
     <section className={styles.workspace} aria-labelledby="component-title">
       <div className={styles.componentHeader}>
         <div>
-          <p className={styles.breadcrumb}>Components <span aria-hidden="true">/</span> {entry.category}</p>
-          <h2 id="component-title">{entry.title}</h2>
+          <h2 id="component-title">
+            {entry.title} <span className={styles.category}>{"// "}{entry.category}</span>
+          </h2>
           <p className={styles.componentDescription}>{entry.description}</p>
         </div>
         <button className={styles.copyButton} type="button" onClick={copyCode}>
@@ -110,12 +108,13 @@ export function Playground({ entry, preview }: {
               <Code2 size={16} aria-hidden="true" /> Code
             </button>
           </div>
-          {view === "preview" && (
-            <span className={styles.fileLabel}><FileCode2 size={15} aria-hidden="true" /> {filename}</span>
-          )}
+          <span className={styles.fileLabel}>
+            <FileCode2 size={15} aria-hidden="true" />
+            <span>{filename}</span>
+          </span>
         </div>
 
-        <div className={styles.previewLayout} hidden={view !== "preview"}>
+        <div hidden={view !== "preview"}>
           <div className={styles.canvas} data-dotted={dotted}>
             <div className={styles.canvasTitle}><span aria-hidden="true" /> {preview ? "Live preview" : "Screenshot"}</div>
             <div className={styles.demo} data-viewport={viewport} key={resetKey}>
@@ -131,8 +130,7 @@ export function Playground({ entry, preview }: {
               )}
             </div>
           </div>
-          <div className={styles.settings}>
-            <h3>Playground</h3>
+          <div className={styles.settings} role="group" aria-label="Playground">
             <fieldset className={styles.setting}>
               <legend>Preview width</legend>
               <div className={styles.options}>
@@ -160,7 +158,7 @@ export function Playground({ entry, preview }: {
                   >{value}</button>
                 ))}
               </div>
-              <code>{preview.prop.code}={String(alternate)}</code>
+              <code>{preview.prop.code}=<span>{String(alternate)}</span></code>
             </fieldset>}
             <fieldset className={styles.setting}>
               <legend>Canvas</legend>
@@ -186,7 +184,7 @@ export function Playground({ entry, preview }: {
       {requirements && requirements.length > 0 && (
         <div className={styles.requirements}>
           <span>Requirements</span>
-          {requirements.map(name => <span key={name}>{name}</span>)}
+          {requirements.map(name => <TechPill key={name} name={name} />)}
         </div>
       )}
     </section>
