@@ -9,7 +9,7 @@ export const resumeQuery = defineQuery(`
 export const experienceQuery = defineQuery(`
   *[_id == "experience" && _type == "experience"][0]{
     jobs[]{
-      "id": _key, company, location, role, type, startDate, endDate, current, summary, stack
+      "id": _key, company, location, role, type, startDate, endDate, current, summary, highlights, stack
     },
     education{school, degree, startYear, year, gpa}
   }
@@ -19,6 +19,7 @@ export const featuredProjectsQuery = defineQuery(`
   *[_type == "project" && featured == true && archived != true]
   | order(sortOrder asc, title asc) {
     _id,
+    "slug": slug.current,
     title,
     subtitle,
     oneLiner,

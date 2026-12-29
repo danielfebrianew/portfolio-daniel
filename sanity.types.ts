@@ -15,6 +15,58 @@
 export declare const internalGroqTypeReferenceTo: unique symbol;
 
 // Source: schema.json
+export type SanityImageAssetReference = {
+  _ref: string;
+  _type: "reference";
+  _weak?: boolean;
+  [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
+};
+
+export type UiComponent = {
+  _id: string;
+  _type: "uiComponent";
+  _createdAt: string;
+  _updatedAt: string;
+  _rev: string;
+  title: string;
+  slug: Slug;
+  category: string;
+  description: string;
+  source: string;
+  previewImage?: {
+    asset?: SanityImageAssetReference;
+    media?: unknown;
+    hotspot?: SanityImageHotspot;
+    crop?: SanityImageCrop;
+    alt: string;
+    _type: "image";
+  };
+  requirements?: Array<string>;
+  sortOrder: number;
+};
+
+export type SanityImageCrop = {
+  _type: "sanity.imageCrop";
+  top: number;
+  bottom: number;
+  left: number;
+  right: number;
+};
+
+export type SanityImageHotspot = {
+  _type: "sanity.imageHotspot";
+  x: number;
+  y: number;
+  height: number;
+  width: number;
+};
+
+export type Slug = {
+  _type: "slug";
+  current: string;
+  source?: string;
+};
+
 export type Experience = {
   _id: string;
   _type: "experience";
@@ -99,19 +151,6 @@ export type Project = {
   };
 };
 
-export type Slug = {
-  _type: "slug";
-  current: string;
-  source?: string;
-};
-
-export type SanityImageAssetReference = {
-  _ref: string;
-  _type: "reference";
-  _weak?: boolean;
-  [internalGroqTypeReferenceTo]?: "sanity.imageAsset";
-};
-
 export type ProjectImage = {
   _type: "projectImage";
   asset: SanityImageAssetReference;
@@ -119,22 +158,6 @@ export type ProjectImage = {
   hotspot?: SanityImageHotspot;
   crop?: SanityImageCrop;
   alt: string;
-};
-
-export type SanityImageCrop = {
-  _type: "sanity.imageCrop";
-  top: number;
-  bottom: number;
-  left: number;
-  right: number;
-};
-
-export type SanityImageHotspot = {
-  _type: "sanity.imageHotspot";
-  x: number;
-  y: number;
-  height: number;
-  width: number;
 };
 
 export type SanityImagePaletteSwatch = {
@@ -235,15 +258,16 @@ export type Geopoint = {
 };
 
 export type AllSanitySchemaTypes =
+  | SanityImageAssetReference
+  | UiComponent
+  | SanityImageCrop
+  | SanityImageHotspot
+  | Slug
   | Experience
   | SanityFileAssetReference
   | Resume
   | Project
-  | Slug
-  | SanityImageAssetReference
   | ProjectImage
-  | SanityImageCrop
-  | SanityImageHotspot
   | SanityImagePaletteSwatch
   | SanityImagePalette
   | SanityImageDimensions
@@ -263,7 +287,7 @@ export type ResumeQueryResult = {
 
 // Source: ../portfolio-daniel/sanity/queries.ts
 // Variable: experienceQuery
-// Query: *[_id == "experience" && _type == "experience"][0]{    jobs[]{      "id": _key, company, location, role, type, startDate, endDate, current, summary, stack    },    education{school, degree, startYear, year, gpa}  }
+// Query: *[_id == "experience" && _type == "experience"][0]{    jobs[]{      "id": _key, company, location, role, type, startDate, endDate, current, summary, highlights, stack    },    education{school, degree, startYear, year, gpa}  }
 export type ExperienceQueryResult = {
   jobs: Array<{
     id: string;
@@ -275,6 +299,7 @@ export type ExperienceQueryResult = {
     endDate: string;
     current: boolean | null;
     summary: string;
+    highlights: Array<string> | null;
     stack: Array<string>;
   }>;
   education: {
@@ -288,9 +313,10 @@ export type ExperienceQueryResult = {
 
 // Source: ../portfolio-daniel/sanity/queries.ts
 // Variable: featuredProjectsQuery
-// Query: *[_type == "project" && featured == true && archived != true]  | order(sortOrder asc, title asc) {    _id,    title,    subtitle,    oneLiner,    role,    type,    tech,    featured,    problem,    solution,    impact,    highlights,    images[]{      _key,      alt,      asset,      crop,      hotspot    }  }
+// Query: *[_type == "project" && featured == true && archived != true]  | order(sortOrder asc, title asc) {    _id,    "slug": slug.current,    title,    subtitle,    oneLiner,    role,    type,    tech,    featured,    problem,    solution,    impact,    highlights,    images[]{      _key,      alt,      asset,      crop,      hotspot    }  }
 export type FeaturedProjectsQueryResult = Array<{
   _id: string;
+  slug: string;
   title: string;
   subtitle: string;
   oneLiner: string;
@@ -315,8 +341,8 @@ export type FeaturedProjectsQueryResult = Array<{
 declare global {
   interface SanityQueries {
     '\n  *[_id == "resume" && _type == "resume"][0].pdf.asset->{\n    url, mimeType\n  }\n': ResumeQueryResult;
-    '\n  *[_id == "experience" && _type == "experience"][0]{\n    jobs[]{\n      "id": _key, company, location, role, type, startDate, endDate, current, summary, stack\n    },\n    education{school, degree, startYear, year, gpa}\n  }\n': ExperienceQueryResult;
-    '\n  *[_type == "project" && featured == true && archived != true]\n  | order(sortOrder asc, title asc) {\n    _id,\n    title,\n    subtitle,\n    oneLiner,\n    role,\n    type,\n    tech,\n    featured,\n    problem,\n    solution,\n    impact,\n    highlights,\n    images[]{\n      _key,\n      alt,\n      asset,\n      crop,\n      hotspot\n    }\n  }\n': FeaturedProjectsQueryResult;
+    '\n  *[_id == "experience" && _type == "experience"][0]{\n    jobs[]{\n      "id": _key, company, location, role, type, startDate, endDate, current, summary, highlights, stack\n    },\n    education{school, degree, startYear, year, gpa}\n  }\n': ExperienceQueryResult;
+    '\n  *[_type == "project" && featured == true && archived != true]\n  | order(sortOrder asc, title asc) {\n    _id,\n    "slug": slug.current,\n    title,\n    subtitle,\n    oneLiner,\n    role,\n    type,\n    tech,\n    featured,\n    problem,\n    solution,\n    impact,\n    highlights,\n    images[]{\n      _key,\n      alt,\n      asset,\n      crop,\n      hotspot\n    }\n  }\n': FeaturedProjectsQueryResult;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too

@@ -12,7 +12,7 @@ export async function getFeaturedProjects(): Promise<Project[]> {
   })
 
   return projects.map((project) => ({
-    id: project._id,
+    id: project.slug || project._id,
     title: project.title,
     subtitle: project.subtitle,
     oneLiner: project.oneLiner,

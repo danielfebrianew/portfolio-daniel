@@ -6,22 +6,36 @@ import { TechStack } from "@/components/sections/TechStack";
 import { Projects } from "@/components/sections/Projects";
 import { Experience } from "@/components/sections/Experience";
 import { Contact } from "@/components/sections/Contact";
+import { DotGrid } from "@/components/animated/DotGrid";
+import { FloatingCode } from "@/components/animated/FloatingCode";
 
-export default function Home() {
+import { getFeaturedProjects } from "@/sanity/projects";
+import { client } from "@/sanity/client";
+import { experienceQuery } from "@/sanity/queries";
+
+export default async function Home() {
+  const [projects, experience] = await Promise.all([
+    getFeaturedProjects(),
+    client.fetch(experienceQuery, {}, { next: { revalidate: 60 } }),
+  ]);
+
   return (
     <>
       <a href="#main" className="skip-nav">
         Skip to main content
       </a>
 
+      <DotGrid />
+      <FloatingCode />
+
       <Navbar />
 
-      <main id="main" className="site-shell">
+      <main id="main" style={{ position: "relative", zIndex: 1 }}>
         <Hero />
-        <Projects />
         <About />
-        <Experience />
         <TechStack />
+        <Projects projects={projects} />
+        {experience && <Experience history={experience} />}
         <Contact />
       </main>
 
