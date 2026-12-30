@@ -1,5 +1,6 @@
 "use client";
 
+// Save as components/filter-chips.tsx. Use Tailwind CSS v4.
 import { useState } from "react";
 
 const filters = ["Design", "React", "TypeScript"];

@@ -1,5 +1,6 @@
 "use client";
 
+// Save as components/accordion.tsx. Use Tailwind CSS v4.
 import { useId, useState } from "react";
 
 const items = [

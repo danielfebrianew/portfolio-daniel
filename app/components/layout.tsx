@@ -1,4 +1,3 @@
-import { getCatalog } from "@/sanity/components";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { DotGrid } from "@/components/animated/DotGrid";
@@ -17,8 +16,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function ComponentLibraryLayout({ children }: { children: ReactNode }) {
-  const catalog = await getCatalog();
+export default function ComponentLibraryLayout({ children }: { children: ReactNode }) {
   return (
     <>
       <DotGrid />
@@ -38,7 +36,7 @@ export default async function ComponentLibraryLayout({ children }: { children: R
             <span>daniel@dev: ~/components</span>
           </div>
           <div className={styles.libraryGrid}>
-            <LibraryNavigation catalog={catalog} />
+            <LibraryNavigation />
             {children}
           </div>
         </div>

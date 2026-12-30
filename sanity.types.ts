@@ -337,42 +337,12 @@ export type FeaturedProjectsQueryResult = Array<{
   }>;
 }>;
 
-// Source: ../portfolio-daniel/sanity/queries.ts
-// Variable: componentCatalogQuery
-// Query: *[_type == "uiComponent" && defined(slug.current) && defined(source)]    | order(sortOrder asc, title asc) {      "slug": slug.current, title, category, description    }
-export type ComponentCatalogQueryResult = Array<{
-  slug: string;
-  title: string;
-  category: string;
-  description: string;
-}>;
-
-// Source: ../portfolio-daniel/sanity/queries.ts
-// Variable: componentQuery
-// Query: *[_type == "uiComponent" && slug.current == $slug && defined(source)][0] {    "slug": slug.current, title, category, description, source, requirements,    "screenshot": previewImage.asset->{      url, "width": metadata.dimensions.width, "height": metadata.dimensions.height    },    "alt": previewImage.alt  }
-export type ComponentQueryResult = {
-  slug: string;
-  title: string;
-  category: string;
-  description: string;
-  source: string;
-  requirements: Array<string> | null;
-  screenshot: {
-    url: string;
-    width: number | null;
-    height: number | null;
-  } | null;
-  alt: string | null;
-} | null;
-
 // Query TypeMap
 declare global {
   interface SanityQueries {
     '\n  *[_id == "resume" && _type == "resume"][0].pdf.asset->{\n    url, mimeType\n  }\n': ResumeQueryResult;
     '\n  *[_id == "experience" && _type == "experience"][0]{\n    jobs[]{\n      "id": _key, company, location, role, type, startDate, endDate, current, summary, highlights, stack\n    },\n    education{school, degree, startYear, year, gpa}\n  }\n': ExperienceQueryResult;
     '\n  *[_type == "project" && featured == true && archived != true]\n  | order(sortOrder asc, title asc) {\n    _id,\n    "slug": slug.current,\n    title,\n    subtitle,\n    oneLiner,\n    role,\n    type,\n    tech,\n    featured,\n    problem,\n    solution,\n    impact,\n    highlights,\n    images[]{\n      _key,\n      alt,\n      asset,\n      crop,\n      hotspot\n    }\n  }\n': FeaturedProjectsQueryResult;
-    '\n  *[_type == "uiComponent" && defined(slug.current) && defined(source)]\n    | order(sortOrder asc, title asc) {\n      "slug": slug.current, title, category, description\n    }\n': ComponentCatalogQueryResult;
-    '\n  *[_type == "uiComponent" && slug.current == $slug && defined(source)][0] {\n    "slug": slug.current, title, category, description, source, requirements,\n    "screenshot": previewImage.asset->{\n      url, "width": metadata.dimensions.width, "height": metadata.dimensions.height\n    },\n    "alt": previewImage.alt\n  }\n': ComponentQueryResult;
   }
 }
 // Lets @sanity/client releases that predate the global registry read it too

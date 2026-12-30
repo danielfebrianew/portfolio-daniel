@@ -1,26 +1,40 @@
 "use client";
 
-import { Box, ChevronRight, Filter, ListCollapse, PanelsTopLeft, Search, ToggleRight, X } from "lucide-react";
+import {
+  Box, CalendarRange, ChevronRight, ChevronsLeftRight, Columns3, Copy, Filter, GalleryHorizontal,
+  Kanban, ListCollapse, Maximize2, PanelLeft, Search, Table2, ToggleRight, Type, X,
+} from "lucide-react";
 import Link from "next/link";
 import { useSelectedLayoutSegment } from "next/navigation";
 import { useState } from "react";
-import type { ComponentCatalogQueryResult } from "@/sanity.types";
+import { catalog } from "./catalog";
 import styles from "./library.module.css";
+
+const categories = [...new Set(catalog.map(entry => entry.category))];
 
 const icons = new Map([
   ["accordion", ListCollapse],
-  ["tabs", PanelsTopLeft],
+  ["expandables", Maximize2],
+  ["carousel", GalleryHorizontal],
+  ["kanban-board", Kanban],
+  ["morphing-copy-button", Copy],
+  ["text-animation", Type],
+  ["workspace-segmented-tabs", Columns3],
+  ["continuous-pagination", ChevronsLeftRight],
+  ["sidebar", PanelLeft],
+  ["workspace-date-range-picker", CalendarRange],
+  ["manage-rooms-table", Table2],
   ["filter-chips", Filter],
   ["toggle-switch", ToggleRight],
 ]);
 
-export function LibraryNavigation({ catalog }: { catalog: ComponentCatalogQueryResult }) {
+export function LibraryNavigation() {
   const segment = useSelectedLayoutSegment();
-  const active = segment ?? catalog[0]?.slug;
+  const active = segment ?? catalog[0].slug;
   const [search, setSearch] = useState("");
   const query = search.trim().toLowerCase();
-  const entries = catalog.filter(({ title, category, description }) =>
-    `${title} ${category} ${description}`.toLowerCase().includes(query),
+  const entries = catalog.filter(({ title, category, description, slug }) =>
+    `${title} ${category} ${description} ${slug.replaceAll("-", " ")}`.toLowerCase().includes(query),
   );
 
   return (
@@ -45,21 +59,32 @@ export function LibraryNavigation({ catalog }: { catalog: ComponentCatalogQueryR
           <h2>Explorer</h2>
           <span aria-label={`${entries.length} results`}>{String(entries.length).padStart(2, "0")}</span>
         </div>
-        <ul>
-          {entries.map(({ slug, title }) => {
-            const Icon = icons.get(slug) ?? Box;
+        <div className={styles.groups}>
+          {categories.map(category => {
+            const items = entries.filter(entry => entry.category === category);
+            if (!items.length) return null;
             return (
-              <li key={slug}>
-                <Link href={`/components/${slug}`} scroll={false} aria-current={active === slug ? "page" : undefined}>
-                  <Icon className={styles.navIcon} size={17} strokeWidth={1.8} aria-hidden="true" />
-                  <span>{title}</span>
-                  <ChevronRight className={styles.navArrow} size={15} aria-hidden="true" />
-                </Link>
-              </li>
+              <section key={category}>
+                <h3>{category}</h3>
+                <ul>
+                  {items.map(({ slug, title }) => {
+                    const Icon = icons.get(slug) ?? Box;
+                    return (
+                      <li key={slug}>
+                        <Link href={`/components/${slug}`} scroll={false} aria-current={active === slug ? "page" : undefined}>
+                          <Icon className={styles.navIcon} size={17} strokeWidth={1.8} aria-hidden="true" />
+                          <span>{title}</span>
+                          <ChevronRight className={styles.navArrow} size={15} aria-hidden="true" />
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
             );
           })}
-        </ul>
-        {catalog.length > 0 && !entries.length && <p className={styles.noResults} role="status">No matching components.</p>}
+        </div>
+        {!entries.length && <p className={styles.noResults} role="status">No matching components.</p>}
       </nav>
     </aside>
   );

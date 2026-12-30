@@ -1,5 +1,6 @@
 "use client";
 
+// Save as components/toggle-switch.tsx. Use Tailwind CSS v4.
 import { useId, useState } from "react";
 
 export default function ToggleSwitch({ compact = false }: { compact?: boolean }) {
