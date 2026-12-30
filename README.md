@@ -28,9 +28,14 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ### Component library
 
-Manage [Components](https://danielfebrian.online/components) in [Sanity Studio](https://portfolio-daniel.sanity.studio/). Create a Component, enter a title, generate a slug, and fill in the category, description and React source (TSX). Add an optional screenshot with alt text, dependencies and a sort order. Publish to make the entry available at `/components/<slug>`. Lower sort orders appear first. Keep the slug stable when editing a shared example.
+[Components](http://localhost:3000/components) uses local React examples. The first catalog entry opens by default. Next.js builds a page at `/components/<slug>` for each entry. The Code tab shows the source used by the live preview and a separate `demo.tsx` with the selected props. Save the two files together in `components/` and render `<Demo />` from your page. Each file has its own copy button.
 
-The public catalog and detail pages read published records from Sanity. The copy button uses the published source. The browser only runs locally reviewed examples when their slug and source match the published entry. Other entries use an uploaded screenshot or open in Code view. To add a new interactive preview, review the TSX and register the local example in `catalog.ts` and `Playground.tsx`, then deploy the website.
+To add a demo, work in [components/component-library](components/component-library).
+
+1. Create `examples/<slug>.tsx` with the component and a brief comment explaining where to save it.
+2. Add its details and preview options to `catalog.ts`. Set `filename` to `<slug>.tsx` and `component` to the component name. If the preview uses a named export, set `demoExport` to that export's name.
+3. Import the example in `Playground.tsx` and register its render function in `previews` under the same slug.
+4. Add a marker for the rendered demo in `tests/components.test.ts`. Run `bun test` and `bun run build` before deploying the website.
 
 ### Scripts
 
