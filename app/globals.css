@@ -24,6 +24,7 @@
    LIGHT — VSCode Light+ inspired
 ──────────────────────────────────────────────────────── */
 :root {
+  color-scheme: light;
   --radius: 0.75rem;
 
   /* Page */
@@ -76,7 +77,9 @@
 /* ────────────────────────────────────────────────────────
    DARK — VSCode Dark+ inspired
 ──────────────────────────────────────────────────────── */
-.dark {
+:root.dark {
+  color-scheme: dark;
+
   /* Page */
   --background: #1e1e1e;
   --foreground: #d4d4d4;
