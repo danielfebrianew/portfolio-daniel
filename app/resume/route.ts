@@ -1,7 +1,5 @@
-import { client } from "@/sanity/client";
+import { resumeClient } from "@/sanity/client";
 import { resumeQuery } from "@/sanity/queries";
-
-const resumeClient = client.withConfig({ useCdn: false });
 
 export async function GET() {
   try {

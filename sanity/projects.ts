@@ -1,17 +1,17 @@
 import 'server-only'
 
 import type {Project} from '@/data/projects'
-import type {FeaturedProjectsQueryResult} from '@/sanity.types'
+import {readPublished} from './read'
 import {client} from './client'
 import {urlFor} from './image'
 import {featuredProjectsQuery} from './queries'
 
-export async function getFeaturedProjects(): Promise<Project[]> {
-  const projects: FeaturedProjectsQueryResult = await client.fetch(featuredProjectsQuery, {}, {
-    next: {revalidate: 60},
-  })
+export async function getFeaturedProjects(): Promise<Project[] | undefined> {
+  const projects = await readPublished('projects', options =>
+    client.fetch(featuredProjectsQuery, {}, {...options, next: {revalidate: 60}}),
+  )
 
-  return projects.map((project) => ({
+  return projects?.map((project) => ({
     id: project.slug || project._id,
     title: project.title,
     subtitle: project.subtitle,
