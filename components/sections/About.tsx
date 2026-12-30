@@ -1,7 +1,9 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useState, useEffect } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import { personal } from "@/data/personal";
+import { useInView } from "@/hooks/useInView";
 import { ScrollReveal } from "@/components/animated/ScrollReveal";
 import { CountUp } from "@/components/animated/CountUp";
 import { SectionHeader } from "@/components/shared/SectionHeader";
@@ -9,67 +11,61 @@ import { SectionHeader } from "@/components/shared/SectionHeader";
 const mono = "var(--font-space-mono), monospace";
 const CMD = "node about.js";
 
-const STATS = [
-  { key: "apps_shipped",  value: "4+",  label: "production apps", countTo: 4,  prefix: "",  suffix: "+" },
-  { key: "tech_stacks",   value: "4",   label: "tech stacks",     countTo: 4,  prefix: "",  suffix: "" },
-  { key: "time_to_learn", value: "~3",  label: "wks to learn",    countTo: 3,  prefix: "~", suffix: "" },
-  { key: "lines_of_code", value: "50k+",label: "lines of code",   countTo: 50, prefix: "",  suffix: "k+" },
+const systems = [
+  {
+    name: "Government performance management",
+    details: "I worked on systems that cascade targets across departments, with hierarchical KPIs, role-based access controls, and complex relational data.",
+  },
+  {
+    name: "Risk and fraud management",
+    details: "I helped build a platform that uses AI to recommend how government teams can address risks and potential fraud.",
+  },
+  {
+    name: "Public service queues",
+    details: "I helped build a queue management system that supports staff in different operational roles.",
+  },
+  {
+    name: "AI video automation",
+    details: "My work on video production pipelines covered third-party API integrations, error handling, and retries for failed requests.",
+  },
+  {
+    name: "Hotel operations",
+    details: "I contributed to a booking platform that lets hotel teams manage reservations, room availability, pricing, and reports across multiple properties.",
+  },
 ];
 
-const SECTIONS = ["bio", "approach", "stats", "footer"] as const;
-type Section = (typeof SECTIONS)[number];
+const stats = [
+  { label: "Years of experience", countTo: 1, suffix: "+" },
+  { label: "Sectors", countTo: 3 },
+  { label: "System types", countTo: systems.length },
+  { label: "GPA out of 4.00", value: personal.gpa },
+];
 
 const reveal = {
-  initial: { opacity: 0, y: 6 },
-  animate: { opacity: 1, y: 0 },
-  transition: { duration: 0.3, ease: "easeOut" as const },
+  hidden: { opacity: 0, y: 6 },
+  visible: { opacity: 1, y: 0 },
 };
 
 export function About() {
-  const [inView, setInView]     = useState(false);
-  const sectionRef              = useRef<HTMLElement>(null);
+  const { ref, inView } = useInView({ threshold: 0.1 });
+  const reduced = useReducedMotion();
   const [cmdTyped, setCmdTyped] = useState("");
-  const [revealed, setRevealed] = useState<Set<Section>>(new Set());
-  const [hoveredStat, setHoveredStat] = useState<string | null>(null);
+  const cmdDone = reduced || cmdTyped.length === CMD.length;
 
   useEffect(() => {
-    const el = sectionRef.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => { if (entry.isIntersecting) { setInView(true); observer.disconnect(); } },
-      { threshold: 0.1 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (!inView || cmdTyped.length >= CMD.length) return;
-    const t = setTimeout(() => setCmdTyped(CMD.slice(0, cmdTyped.length + 1)), 42);
-    return () => clearTimeout(t);
-  }, [inView, cmdTyped]);
-
-  const cmdDone = cmdTyped.length >= CMD.length;
-
-  useEffect(() => {
-    if (!cmdDone) return;
-    const timers: ReturnType<typeof setTimeout>[] = [];
-    SECTIONS.forEach((s, i) => {
-      timers.push(setTimeout(() => setRevealed((prev) => new Set(prev).add(s)), 200 + i * 220));
-    });
-    return () => timers.forEach(clearTimeout);
-  }, [cmdDone]);
-
-  const has = (s: Section) => revealed.has(s);
+    if (!inView || cmdDone) return;
+    const timer = setTimeout(() => setCmdTyped(CMD.slice(0, cmdTyped.length + 1)), 42);
+    return () => clearTimeout(timer);
+  }, [inView, cmdDone, cmdTyped]);
 
   return (
     <section
-      ref={sectionRef}
+      ref={ref}
       id="about"
       style={{ padding: "clamp(64px, 8vw, 96px) 1.5rem", maxWidth: "1152px", margin: "0 auto", position: "relative", zIndex: 1 }}
     >
       <ScrollReveal>
-        <SectionHeader label="// about" title="I ship full products, not just features." />
+        <SectionHeader label="// about" title={personal.tagline} />
       </ScrollReveal>
 
       {/* Terminal window */}
@@ -107,112 +103,89 @@ export function About() {
         </div>
 
         {/* Body */}
-        <div style={{ padding: "1.25rem 1.75rem 1.75rem" }}>
+        <div style={{ padding: "1.25rem clamp(1rem, 4vw, 1.75rem) 1.75rem" }}>
 
           {/* $ node about.js */}
           <div style={{ marginBottom: "1.25rem" }}>
             <span style={{ fontFamily: mono, fontSize: "0.75rem" }}>
               <span style={{ color: "var(--term-prompt)" }}>$ </span>
-              <span style={{ color: "var(--term-text)" }}>{cmdTyped}</span>
+              <span style={{ color: "var(--term-text)" }}>{reduced ? CMD : cmdTyped}</span>
               {!cmdDone && inView && <span className="cursor-blink">_</span>}
             </span>
           </div>
 
-          <AnimatePresence>
-            {cmdDone && (
-              <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.15 }}>
+          {/* Reserve the full height while typing so links below About stay in place. */}
+          <motion.div
+            initial="hidden"
+            animate={cmdDone ? "visible" : "hidden"}
+            variants={{ visible: { transition: { staggerChildren: reduced ? 0 : 0.12 } } }}
+            className="space-y-5 font-mono text-(--term-text)"
+            style={{ fontSize: "clamp(0.78rem, 1.4vw, 0.82rem)", lineHeight: 1.85 }}
+          >
+            <motion.p variants={reveal}>
+              I’m a <strong className="text-(--term-type)">{personal.role}</strong> with{" "}
+              <strong className="text-(--term-func)">over a year of professional experience</strong>{" "}
+              designing, building, and deploying web applications for government services,
+              AI-powered automation, and hospitality.
+            </motion.p>
 
-                {/* Bio — bright */}
-                {has("bio") && (
-                  <motion.p {...reveal} style={{
-                    fontFamily: mono,
-                    fontSize: "clamp(0.72rem, 1.4vw, 0.82rem)",
-                    color: "var(--term-text)",
-                    lineHeight: 1.85,
-                    margin: "0 0 1.25rem",
-                  }}>
-                    I build{" "}
-                    <span style={{ color: "var(--term-type)" }}>end-to-end web applications</span>
-                    {" "}— from{" "}
-                    <span style={{ color: "var(--term-keyword)" }}>database schema design</span>
-                    {" "}to polished,{" "}
-                    <span style={{ color: "var(--term-string)" }}>production-ready UIs</span>
-                    . In under a year, I&apos;ve already shipped{" "}
-                    <span style={{ color: "var(--term-func)", fontWeight: 700 }}>four production applications</span>
-                    , extending across AI video generation platforms, performance management systems, and social savings apps.
-                  </motion.p>
-                )}
+            <motion.p variants={reveal}>
+              On the frontend, I use <span className="text-(--term-type)">TypeScript, React, and Next.js</span>.
+              On the backend, I work with{" "}
+              <span className="text-(--term-keyword)">Go (Echo), Java (Spring Boot), and Node.js (NestJS)</span>.
+              I also work with <span className="text-(--term-string)">PostgreSQL, MySQL, Docker, and cloud infrastructure</span>.
+            </motion.p>
 
-                {/* Approach — same brightness, syntax highlights */}
-                {has("approach") && (
-                  <motion.p {...reveal} style={{
-                    fontFamily: mono,
-                    fontSize: "clamp(0.72rem, 1.4vw, 0.82rem)",
-                    color: "var(--term-text)",
-                    lineHeight: 1.85,
-                    margin: "0 0 1.75rem",
-                  }}>
-                    My approach is T-shaped: I go deep on backend (
-                    <span style={{ color: "var(--term-keyword)" }}>Spring Boot</span>,{" "}
-                    <span style={{ color: "var(--term-keyword)" }}>Golang</span>,{" "}
-                    <span style={{ color: "var(--term-keyword)" }}>NestJS</span>) while staying sharp on the frontend (
-                    <span style={{ color: "var(--term-type)" }}>Next.js</span>,{" "}
-                    <span style={{ color: "var(--term-type)" }}>React</span>). I pick up new tech stacks fast — usually production-ready in{" "}
-                    <span style={{ color: "var(--term-string)" }}>3-4 weeks</span>{" "}
-                    — because I focus on transferable fundamentals: good architecture, clean data modeling, and honest error handling.
-                  </motion.p>
-                )}
+            <motion.div variants={reveal}>
+              <h3 className="mb-3 font-bold text-(--term-func)">What I’ve worked on</h3>
+              <ul className="list-disc space-y-2 pl-5 marker:text-(--term-prompt)">
+                {systems.map(({ name, details }) => (
+                  <li key={name}>
+                    <strong className="text-(--term-type)">{name}.</strong> {details}
+                  </li>
+                ))}
+              </ul>
+            </motion.div>
 
-                {/* Stats grid */}
-                {has("stats") && (
-                  <motion.div
-                    {...reveal}
-                    style={{
-                      display: "grid",
-                      gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))",
-                      gap: "0.625rem",
-                      marginBottom: "1.5rem",
-                    }}
-                  >
-                    {STATS.map((stat) => (
-                      <div
-                        key={stat.key}
-                        onMouseEnter={() => setHoveredStat(stat.key)}
-                        onMouseLeave={() => setHoveredStat(null)}
-                        style={{
-                          background: hoveredStat === stat.key ? "rgba(78,201,176,0.08)" : "rgba(78,201,176,0.03)",
-                          border: `1px solid ${hoveredStat === stat.key ? "rgba(78,201,176,0.35)" : "rgba(78,201,176,0.15)"}`,
-                          borderRadius: "0.5rem",
-                          padding: "1rem 0.75rem",
-                          textAlign: "center",
-                          transition: "all 0.2s",
-                          cursor: "default",
-                        }}
-                      >
-                        <p style={{ fontFamily: mono, fontSize: "clamp(1.1rem, 2.5vw, 1.5rem)", fontWeight: 700, color: "#4EC9B0", margin: "0 0 4px", lineHeight: 1 }}>
-                          <CountUp target={stat.countTo} prefix={stat.prefix} suffix={stat.suffix} />
-                        </p>
-                        <p style={{ fontFamily: mono, fontSize: "0.55rem", color: "var(--term-text-dim)", margin: 0, textTransform: "uppercase", letterSpacing: "0.08em" }}>
-                          {stat.label}
-                        </p>
-                      </div>
-                    ))}
-                  </motion.div>
-                )}
+            <motion.p variants={reveal}>{personal.bioExtended}</motion.p>
 
-                {/* Footer prompt */}
-                {has("footer") && (
-                  <motion.div {...reveal}>
-                    <span style={{ fontFamily: mono, fontSize: "0.75rem" }}>
-                      <span style={{ color: "var(--term-prompt)" }}>$ </span>
-                      <span className="cursor-blink-accent">▋</span>
-                    </span>
-                  </motion.div>
-                )}
+            <motion.p variants={reveal}>
+              I hold a bachelor’s degree in Informatics from{" "}
+              <span className="text-(--term-keyword)">UPN “Veteran” Yogyakarta</span> with a GPA of{" "}
+              <strong className="text-(--term-func)">{personal.gpa}/4.00</strong>. I also completed the Cloud Computing
+              program at <span className="text-(--term-keyword)">Bangkit Academy</span> by Google, GoTo, and Traveloka.
+            </motion.p>
 
-              </motion.div>
-            )}
-          </AnimatePresence>
+            <motion.p variants={reveal}>
+              I’m always learning and am{" "}
+              <a href="#contact" className="text-(--term-type) underline underline-offset-4 hover:text-primary">
+                open to full-time roles
+              </a>{" "}
+              in Full Stack and Backend Software Engineering.
+            </motion.p>
+
+            <motion.div variants={reveal} className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+              {stats.map(stat => (
+                <div
+                  key={stat.label}
+                  className="rounded-lg border border-[#4ec9b0]/15 bg-[#4ec9b0]/3 px-2 py-4 text-center transition-colors hover:border-[#4ec9b0]/35 hover:bg-[#4ec9b0]/8"
+                >
+                  <p className="mb-1 text-xl leading-none font-bold text-(--term-type) sm:text-2xl">
+                    {stat.countTo !== undefined && !reduced
+                      ? <CountUp target={stat.countTo} suffix={stat.suffix} />
+                      : stat.value ?? `${stat.countTo}${stat.suffix ?? ""}`}
+                  </p>
+                  <p className="text-[0.55rem] tracking-[0.08em] text-(--term-text-dim) uppercase">
+                    {stat.label}
+                  </p>
+                </div>
+              ))}
+            </motion.div>
+
+            <motion.div variants={reveal} aria-hidden="true" className="text-xs text-(--term-prompt)">
+              $ <span className="cursor-blink-accent">▋</span>
+            </motion.div>
+          </motion.div>
         </div>
       </div>
     </section>

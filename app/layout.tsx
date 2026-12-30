@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Amiko, EB_Garamond, Space_Mono } from "next/font/google";
 import "./globals.css";
+import { personal } from "@/data/personal";
 import { ThemeProvider } from "@/components/ThemeProvider";
 
 const amiko = Amiko({
@@ -26,15 +27,15 @@ const spaceMono = Space_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://danielfebrian.online"),
-  title: "Daniel Febrian Eka Wijaya — Fullstack Software Engineer",
+  title: `${personal.name} — ${personal.role}`,
   description:
-    "Fullstack Software Engineer specializing in Spring Boot, NestJS, Go Echo, and Next.js. Shipped 4 production apps solo in under a year.",
+    "Daniel Febrian is a Full Stack Software Engineer with over a year of experience building web applications for government, AI automation, and hospitality.",
   keywords:
     "fullstack engineer, software engineer, spring boot, nestjs, golang, nextjs, indonesia, portfolio",
   authors: [{ name: "Daniel Febrian Eka Wijaya" }],
   openGraph: {
-    title: "Daniel Febrian — Fullstack Software Engineer",
-    description: "I build end-to-end web applications. 4 production apps shipped solo.",
+    title: `${personal.nameShort} — ${personal.role}`,
+    description: personal.description,
     type: "website",
     images: [{ url: "/og-image.png" }],
   },
@@ -43,7 +44,7 @@ export const metadata: Metadata = {
       "@context": "https://schema.org",
       "@type": "Person",
       name: "Daniel Febrian Eka Wijaya",
-      jobTitle: "Fullstack Software Engineer",
+      jobTitle: personal.role,
       url: "https://danielfebrian.online",
       sameAs: ["https://github.com/danielfebrianew"],
       knowsAbout: ["Spring Boot", "NestJS", "Go", "Next.js", "PostgreSQL", "MySQL"],
