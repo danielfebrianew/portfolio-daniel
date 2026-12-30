@@ -21,10 +21,6 @@ export default async function Home() {
 
   return (
     <>
-      <a href="#main" className="skip-nav">
-        Skip to main content
-      </a>
-
       <DotGrid />
       <FloatingCode />
 

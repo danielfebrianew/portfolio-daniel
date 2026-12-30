@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Download } from "lucide-react";
 
@@ -10,9 +10,10 @@ interface MobileMenuProps {
   links: { label: string; href: string }[];
   activeSection: string;
   cvHref: string;
+  children: ReactNode;
 }
 
-export function MobileMenu({ open, onClose, links, activeSection, cvHref }: MobileMenuProps) {
+export function MobileMenu({ open, onClose, links, activeSection, cvHref, children }: MobileMenuProps) {
   useEffect(() => {
     if (!open) return;
     const handler = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
@@ -74,7 +75,7 @@ export function MobileMenu({ open, onClose, links, activeSection, cvHref }: Mobi
             </div>
 
             {/* Links */}
-            <nav style={{ flex: 1, display: "flex", flexDirection: "column", gap: "0.125rem" }}>
+            <nav className="overflow-y-auto" style={{ flex: 1, display: "flex", flexDirection: "column", gap: "0.125rem" }}>
               {links.map((link, i) => {
                 const isActive = activeSection === link.href.slice(1);
                 return (
@@ -84,7 +85,12 @@ export function MobileMenu({ open, onClose, links, activeSection, cvHref }: Mobi
                     initial={{ opacity: 0, x: 16 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: i * 0.06 + 0.1 }}
-                    onClick={(e) => { onClose(); if (!link.href.startsWith("#")) return; e.preventDefault(); setTimeout(() => document.querySelector(link.href)?.scrollIntoView({ behavior: "smooth" }), 300); }}
+                    aria-current={isActive ? "location" : undefined}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onClose();
+                      setTimeout(() => document.querySelector(link.href)?.scrollIntoView({ behavior: "smooth" }), 300);
+                    }}
                     style={{
                       fontFamily: "var(--font-space-mono), monospace",
                       fontSize: "0.85rem",
@@ -105,6 +111,7 @@ export function MobileMenu({ open, onClose, links, activeSection, cvHref }: Mobi
                   </motion.a>
                 );
               })}
+              <div className="mt-3 border-t border-border pt-3">{children}</div>
             </nav>
 
             {/* CV */}

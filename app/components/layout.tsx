@@ -21,7 +21,6 @@ export default async function ComponentLibraryLayout({ children }: { children: R
   const catalog = await getCatalog();
   return (
     <>
-      <a href="#library-main" className="skip-nav">Skip to main content</a>
       <DotGrid />
       <Navbar library />
       <main id="library-main" className={styles.shell}>

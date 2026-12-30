@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Download, Menu, Sun, Moon } from "lucide-react";
+import { ArrowLeft, ArrowRight, Download, Menu, Sun, Moon } from "lucide-react";
+import Link from "next/link";
 import { useScrollProgress } from "@/hooks/useScrollProgress";
 import { useTheme } from "@/components/ThemeProvider";
 import { MobileMenu } from "./MobileMenu";
@@ -13,21 +14,14 @@ const navLinks = [
   { label: "stack", href: "#stack" },
   { label: "projects", href: "#projects" },
   { label: "experience", href: "#experience" },
-  { label: "components", href: "/components" },
   { label: "contact", href: "#contact" },
 ];
 
-const libraryLinks = navLinks.map(link => link.href.startsWith("#")
-  ? { ...link, href: "/" + link.href }
-  : link,
-);
-
 export function Navbar({ library = false }: { library?: boolean }) {
-  const links = library ? libraryLinks : navLinks;
   const { scrollY } = useScrollProgress();
   const scrolled = scrollY > 50;
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState(library ? "components" : "");
+  const [activeSection, setActiveSection] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
   const { resolved: theme, setTheme } = useTheme();
 
@@ -41,7 +35,7 @@ export function Navbar({ library = false }: { library?: boolean }) {
 
   useEffect(() => {
     if (library) return;
-    const sections = navLinks.filter(l => l.href.startsWith("#")).map(l => l.href.slice(1));
+    const sections = navLinks.map(link => link.href.slice(1));
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -62,6 +56,26 @@ export function Navbar({ library = false }: { library?: boolean }) {
   };
 
   const ThemeIcon = theme === "dark" ? Moon : Sun;
+  const themeButton = (
+    <button
+      type="button"
+      onClick={cycleTheme}
+      aria-label={`Theme: ${theme}`}
+      className="grid size-8 cursor-pointer place-items-center rounded-[5px] border border-border text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
+    >
+      <ThemeIcon size={14} aria-hidden="true" />
+    </button>
+  );
+  const componentsLink = (
+    <Link
+      href="/components"
+      onClick={() => setMobileOpen(false)}
+      className="nav-link group inline-flex items-center gap-2 max-lg:px-4 max-lg:py-3 max-lg:text-[0.85rem]!"
+    >
+      ./components
+      <ArrowRight size={15} aria-hidden="true" className="motion-safe:transition-transform motion-safe:group-hover:translate-x-1" />
+    </Link>
+  );
 
   return (
     <>
@@ -88,89 +102,89 @@ export function Navbar({ library = false }: { library?: boolean }) {
         role="navigation"
         aria-label="Main navigation"
       >
-        <div style={{ width: "100%", padding: "0 1.5rem", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        <div className={`flex w-full items-center justify-between gap-2 ${library ? "px-3 sm:px-6" : "px-6"}`}>
 
-          {/* Logo */}
           <a
-            href={library ? "/" : "#"}
+            href={library ? "/components" : "#"}
             onClick={library ? undefined : (e) => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }}
-            style={{ fontFamily: "var(--font-space-mono), monospace", fontSize: "1rem", fontWeight: 700, color: "var(--term-type)", textDecoration: "none" }}
+            className={`whitespace-nowrap font-mono font-bold text-(--term-type) ${library ? "text-xs sm:text-base" : "text-base"}`}
           >
-            daniel
-            <span style={{ color: "var(--term-text-dim)" }}>@dev</span>
-            <span style={{ color: "var(--term-prompt)" }}>:~</span>
+            <span className={library ? "hidden sm:inline" : undefined}>
+              daniel<span className="text-(--term-text-dim)">@dev</span><span className="text-(--term-prompt)">:</span>
+            </span>
+            <span className="text-(--term-prompt)">~{library && "/components"}</span>
           </a>
 
-          {/* Desktop links */}
-          <div className="hidden lg:flex" style={{ alignItems: "center", gap: "1.75rem" }}>
-            {links.map((link) => {
-              const isActive = activeSection === link.href.slice(1);
-              return (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  onClick={(e) => { if (!link.href.startsWith("#")) return; e.preventDefault(); document.querySelector(link.href)?.scrollIntoView({ behavior: "smooth" }); }}
-                  data-active={isActive}
-                  aria-current={isActive ? (library ? "page" : "location") : undefined}
-                  className="nav-link"
-                >
-                  {link.label}
-                </a>
-              );
-            })}
+          <div className={`items-center gap-2 sm:gap-7 ${library ? "flex" : "hidden lg:flex"}`}>
+            {library ? (
+              <Link href="/" className="nav-link group inline-flex items-center gap-1 sm:gap-2">
+                <ArrowLeft size={15} aria-hidden="true" className="motion-safe:transition-transform motion-safe:group-hover:-translate-x-1" />
+                portfolio
+              </Link>
+            ) : (
+              <>
+                {navLinks.map(({ href, label }) => {
+                  const isActive = activeSection === href.slice(1);
+                  return (
+                    <a
+                      key={href}
+                      href={href}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        document.querySelector(href)?.scrollIntoView({ behavior: "smooth" });
+                      }}
+                      data-active={isActive}
+                      aria-current={isActive ? "location" : undefined}
+                      className="nav-link"
+                    >
+                      {label}
+                    </a>
+                  );
+                })}
+                <div className="flex border-l border-border pl-7">{componentsLink}</div>
+              </>
+            )}
 
-            {/* Theme toggle */}
-            <button
-              onClick={cycleTheme}
-              aria-label={`Theme: ${theme}`}
-              style={{ background: "none", border: "1px solid var(--border)", borderRadius: "5px", width: 32, height: 32, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", color: "var(--muted-foreground)", transition: "color 0.2s, border-color 0.2s" }}
-              onMouseEnter={(e) => { const el = e.currentTarget as HTMLButtonElement; el.style.color = "var(--foreground)"; el.style.borderColor = "var(--primary)"; }}
-              onMouseLeave={(e) => { const el = e.currentTarget as HTMLButtonElement; el.style.color = "var(--muted-foreground)"; el.style.borderColor = "var(--border)"; }}
-            >
-              <ThemeIcon size={14} />
-            </button>
-
-            {/* CV button */}
+            {themeButton}
             <a
               href={personal.cv}
+              aria-label="Download CV"
               download
-              style={{ fontFamily: "var(--font-space-mono), monospace", fontSize: "0.7rem", fontWeight: 700, letterSpacing: "0.04em", color: "var(--primary-foreground)", background: "var(--primary)", borderRadius: "5px", padding: "6px 12px", textDecoration: "none", display: "flex", alignItems: "center", gap: "0.35rem", transition: "opacity 0.2s" }}
-              onMouseEnter={(e) => { (e.currentTarget as HTMLAnchorElement).style.opacity = "0.85"; }}
-              onMouseLeave={(e) => { (e.currentTarget as HTMLAnchorElement).style.opacity = "1"; }}
+              className="flex h-8 min-w-8 items-center justify-center gap-1.5 rounded-[5px] bg-primary px-2 font-mono text-[0.7rem] font-bold tracking-[0.04em] text-primary-foreground transition-opacity hover:opacity-85 sm:px-3"
             >
-              <Download size={12} />
-              CV
+              <Download size={14} aria-hidden="true" />
+              <span className="hidden sm:inline">CV</span>
             </a>
           </div>
 
-          {/* Mobile controls */}
-          <div className="flex lg:hidden" style={{ alignItems: "center", gap: "0.625rem" }}>
-            <button
-              onClick={cycleTheme}
-              aria-label={`Theme: ${theme}`}
-              style={{ background: "none", border: "1px solid var(--border)", borderRadius: "5px", width: 32, height: 32, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", color: "var(--muted-foreground)" }}
-            >
-              <ThemeIcon size={14} />
-            </button>
-            <button
-              onClick={() => setMobileOpen(true)}
-              aria-label="Open menu"
-              aria-expanded={mobileOpen}
-              style={{ background: "none", border: "1px solid var(--border)", borderRadius: "5px", width: 32, height: 32, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", color: "var(--foreground)" }}
-            >
-              <Menu size={16} />
-            </button>
-          </div>
+          {!library && (
+            <div className="flex items-center gap-2.5 lg:hidden">
+              {themeButton}
+              <button
+                type="button"
+                onClick={() => setMobileOpen(true)}
+                aria-label="Open menu"
+                aria-expanded={mobileOpen}
+                className="grid size-8 cursor-pointer place-items-center rounded-[5px] border border-border text-foreground"
+              >
+                <Menu size={16} aria-hidden="true" />
+              </button>
+            </div>
+          )}
         </div>
       </motion.nav>
 
-      <MobileMenu
-        open={mobileOpen}
-        onClose={() => setMobileOpen(false)}
-        links={links}
-        activeSection={activeSection}
-        cvHref={personal.cv}
-      />
+      {!library && (
+        <MobileMenu
+          open={mobileOpen}
+          onClose={() => setMobileOpen(false)}
+          links={navLinks}
+          activeSection={activeSection}
+          cvHref={personal.cv}
+        >
+          {componentsLink}
+        </MobileMenu>
+      )}
     </>
   );
 }

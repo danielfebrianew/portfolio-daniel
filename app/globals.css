@@ -164,22 +164,6 @@ body {
 .nav-link[data-active="true"] { color: var(--primary); }
 .nav-link[data-active="true"] { text-decoration: underline; }
 
-/* ── Skip nav ──────────────────────────────────────────── */
-.skip-nav {
-  position: absolute;
-  top: -40px;
-  left: 6px;
-  z-index: 9999;
-  padding: 8px 12px;
-  background: var(--primary);
-  color: var(--primary-foreground);
-  border-radius: 0.5rem;
-  font-size: 0.875rem;
-  text-decoration: none;
-  transition: top 0.2s;
-}
-.skip-nav:focus { top: 6px; }
-
 /* ── CRT scanlines (hero only) ─────────────────────────── */
 .scanline-overlay {
   position: absolute;
